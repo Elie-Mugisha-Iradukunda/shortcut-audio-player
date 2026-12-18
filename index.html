@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Summoner</title>
+</head>
+<body>
+    <h2>Audio Summoner</h2>
+    <p>Togge: Alt+Shift+A | Quit: Alt+Shift+Q</p>
+    <button id="pick-folder-btn">Choose folder</button>
+    <pre id="folder-output">No folder selected yet.</pre>
+
+    <script>
+        const btn = document.getElementById('pick-folder-btn');
+        const out = document.getElementById('folder-output');
+
+        btn.addEventListener('click', async() => {
+            const folderPath = await window.playerApi.pickFolder();
+            out.textContent = folderPath || 'Selection cancelled.';
+        })
+    </script>
+</body>
+</html>

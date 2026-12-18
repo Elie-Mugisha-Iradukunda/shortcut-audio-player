@@ -1,4 +1,5 @@
-const {app, BrowserWindow, globalShortcut} = require('electron');
+const path = require('node:path');
+const {app, BrowserWindow, globalShortcut, ipcMain, dialog} = require('electron');
 
 let win;
 
@@ -6,14 +7,30 @@ function createWindow(){
     win = new BrowserWindow({
         width: 420,
         height: 220,
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
+            contextIsolation: true,
+            nodeIntegration: false,
+        }
     });
 
-    win.loadURL(
-        'data:text/html;charset=utf-8,' +
-        encodeURIComponent(
-            '<h2>Electron is alive</h2><p>Toggle: Alt+Shift+A | Quit: Alt+Shift+Q</p>'
-        )
-    );
+    win.loadFile('index.html');
+}
+
+function registerIpcHandlers() {
+    ipcMain.handle('dialog:pick-folder', async () => {
+        if(!win || win.isDestroyed()) return null;
+
+        const result = await dialog.showOpenDialog(win, {
+            properties: ["openDirectory"]
+        });
+
+        if(result.canceled || result.filePaths.length === 0){
+            return null;
+        }
+
+        return result.filePaths[0];
+    })
 }
 
 function registerShortcuts() {
@@ -34,6 +51,7 @@ function registerShortcuts() {
 }
 
 app.whenReady().then(() => {
+    registerIpcHandlers();
     createWindow()
     registerShortcuts()
 })
